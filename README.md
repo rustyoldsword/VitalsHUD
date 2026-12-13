@@ -2,22 +2,24 @@
 
 Source code of Vitals HUD, a Skyrim SE/AE SKSE plugin that draws one compact HUD panel for the hidden numbers of the
 player character - wetness, arousal, dirt, warmth, hunger, fatigue, cycle and cum craving - plus SL Survival's status,
-its message panel, the diseases the player carries and, with Amputator Framework Reborn, bleeding. Drawn with SKSE Menu Framework: no SkyUI widgets, no Papyrus
-polling loop, no plugin file.
+its message panel, the diseases the player carries and, with Amputator Framework Reborn, bleeding. Drawn with SKSE
+Menu Framework: no SkyUI widgets, no Papyrus polling loop, no plugin file.
 
 The released mod (DLL, stage pictures, disease icons, fonts, installer) is distributed separately; this repository
 holds the code that builds it.
 
 ## How it works
 
-- `Meters` reads every source natively four times a second on the main thread: WetFunction NG's
-  `WFNG_GetPlayerGauge` export, SexLab Aroused NG's `SLA_GetArousalInt` or OSL Aroused's `GetArousalExt` exports
+- `Meters` reads every source natively four times a second on the main thread: Drench's `Drench_GetPlayerGauge`
+  or WetFunction NG's `WFNG_GetPlayerGauge` export, SexLab Aroused NG's `SLA_GetArousalInt` or OSL Aroused's `GetArousalExt` exports
   (with the `sla_Arousal` faction as fallback), and the globals of Bathing in Skyrim, Creation Club Survival Mode,
   Beeing Female and SL Survival. A meter whose mod is missing never appears. `Trend` turns the readings into the
   calm trend arrows (one, two or three; a burst for sudden jumps).
 - `Sls` asks SexLab Survival Framework's `SLSFW_GetHudStatus` export for licences, toll, curfew, curses and orgasm
   fatigue (`SLSFW_HudStatus.h` is the shared struct). `Feed` claims SL Survival's notifications through
-  `SLSFW_ClaimMessages` / `SLSFW_GetMessages` and shows them in their own panel.
+  `SLSFW_ClaimMessages` / `SLSFW_GetMessages` and shows them in their own panel. The panel also works without
+  SL Survival: other SKSE plugins push lines with the export `bool VitalsHUD_PushMessage(const char* text)` (any
+  thread; `false` means the panel is off and the caller should show the line itself).
 - `Diseases` scans the player's active effects and maps disease spells to icons using Disease Widget's definition
   format (`Data/SKSE/Plugins/VitalsHUD/Diseases.json`, then every `.json` in `VitalsHUD/Diseases` and
   `DiseaseWidget`); `DefaultDiseases.h` holds the built-in definitions.

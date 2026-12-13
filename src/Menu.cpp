@@ -243,10 +243,10 @@ namespace Vitals::Menu
 		void __stdcall Messages()
 		{
 			auto& s = Settings::Get();
-			ImGuiMCP::TextWrapped("SL Survival's messages (toll, licences, guards, curfew...) appear in their own panel instead of the game's notifications, stay longer and do not get lost among other mods' messages. The expand key shows the last 12.");
+			ImGuiMCP::TextWrapped("SL Survival's messages (toll, licences, guards, curfew...) and those of mods that send their lines here (Chains of Dominion) appear in their own panel instead of the game's notifications, stay longer and do not get lost among other mods' messages. The expand key shows the last 12.");
 			ImGuiMCP::TextDisabled("%s", Feed::Describe().c_str());
 			ImGuiMCP::Spacing();
-			Toggle("Show SL Survival messages here", s.bMessages, "Takes effect after restarting the game. Off: SL Survival uses the game's notifications again.");
+			Toggle("Show messages here", s.bMessages, "Takes effect after restarting the game. Off: these mods use the game's notifications again.");
 			Slider("Seconds on screen", s.fMsgSeconds, 3.0f, 60.0f, "%.0f s");
 			if (ImGuiMCP::SliderInt("Lines", std::addressof(s.iMsgLines), 1, 12)) {
 				Settings::Save();

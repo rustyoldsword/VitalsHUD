@@ -61,10 +61,16 @@ namespace Vitals::Feed
 
 		SLSFW_ClaimMessagesFn g_claim{ nullptr };
 		SLSFW_GetMessagesFn   g_get{ nullptr };
-		bool                  g_claimed{ false };
+		bool                  g_claimed{ false };   // SL Survival's messages come here
+		std::atomic_bool      g_on{ false };        // the panel is shown (bMessages and SKSE Menu Framework), with or without SLS
 		std::uint32_t         g_lastId{ 0 };
 		std::deque<Line>      g_lines;  // render thread only
 		constexpr std::size_t kHistory = 30;
+
+		// lines other mods push through VitalsHUD_PushMessage, from any thread; the render thread takes them
+		std::mutex               g_inboxLock;
+		std::vector<std::string> g_inbox;
+		std::uint32_t            g_pushed{ 0 };  // render thread: ids of pushed lines, apart from SLS's own ids
 
 		ImU32 Col(int a_r, int a_g, int a_b, float a_alpha)
 		{
@@ -78,7 +84,18 @@ namespace Vitals::Feed
 
 		void Poll()
 		{
-			if (!g_get) {
+			std::vector<std::string> pushed;
+			{
+				std::scoped_lock lock(g_inboxLock);
+				pushed.swap(g_inbox);
+			}
+			for (const auto& text : pushed) {
+				g_lines.push_back(Parse(++g_pushed, text));
+			}
+			while (g_lines.size() > kHistory) {
+				g_lines.pop_front();
+			}
+			if (!g_get || !g_claimed) {
 				return;
 			}
 			std::array<SLSFW_Message, 16> batch{};
@@ -112,7 +129,7 @@ namespace Vitals::Feed
 			const auto& s = Settings::Get();
 			auto*       io = ImGuiMCP::GetIO();
 			auto*       ui = RE::UI::GetSingleton();
-			if (!io || !ui || !g_claimed) {
+			if (!io || !ui || !g_on) {
 				return;
 			}
 			Poll();
@@ -231,10 +248,26 @@ namespace Vitals::Feed
 			g_claim = reinterpret_cast<SLSFW_ClaimMessagesFn>(::GetProcAddress(module, "SLSFW_ClaimMessages"));
 			g_get = reinterpret_cast<SLSFW_GetMessagesFn>(::GetProcAddress(module, "SLSFW_GetMessages"));
 		}
-		if (g_claim && g_get && Settings::Get().bMessages && SKSEMenuFramework::IsInstalled()) {
+		g_on = Settings::Get().bMessages && SKSEMenuFramework::IsInstalled();
+		if (g_on && g_claim && g_get) {
 			g_claimed = g_claim();
 		}
-		logger::info("SL Survival messages: {}", Describe());
+		logger::info("messages: panel {}; SL Survival messages: {}", g_on ? "on - other mods can push lines (VitalsHUD_PushMessage)" : "off", Describe());
+	}
+
+	bool Push(const char* a_text)
+	{
+		if (!g_on || !a_text || !*a_text) {
+			return false;
+		}
+		std::scoped_lock lock(g_inboxLock);
+		if (g_inbox.size() < 64) {  // a flood while the panel is not drawn (menus) keeps the newest few
+			g_inbox.emplace_back(a_text);
+		} else {
+			g_inbox.erase(g_inbox.begin());
+			g_inbox.emplace_back(a_text);
+		}
+		return true;
 	}
 
 	void Register()
@@ -254,8 +287,18 @@ namespace Vitals::Feed
 	std::string Describe()
 	{
 		if (!g_claim || !g_get) {
-			return "not found (SexLab Survival Framework 0.6.0+): SL Survival uses the game's notifications";
+			return "SexLab Survival Framework 0.6.0+ not found (other mods' messages are still shown here)";
 		}
 		return g_claimed ? "shown in this panel (SLSurvivalFramework.dll)" : "off: SL Survival uses the game's notifications";
 	}
+}
+
+// For other SKSE plugins (Chains of Dominion): a message line for this panel, from any thread. false = the panel is off
+// (bMessages off or no SKSE Menu Framework): show the line yourself (RE::SendHUDMessage::ShowHUDMessage). The game's
+// <font color='#RRGGBB'> markup is understood.
+//   using PushFn = bool (*)(const char*);
+//   auto push = reinterpret_cast<PushFn>(GetProcAddress(GetModuleHandleW(L"VitalsHUD.dll"), "VitalsHUD_PushMessage"));
+extern "C" __declspec(dllexport) bool VitalsHUD_PushMessage(const char* a_text)
+{
+	return Vitals::Feed::Push(a_text);
 }
