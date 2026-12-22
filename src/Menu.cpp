@@ -7,6 +7,7 @@
 #include "Settings.h"
 #include "Sls.h"
 #include "Typo.h"
+#include "Xp.h"
 
 #pragma warning(push)
 #pragma warning(disable : 4099 5054)
@@ -258,6 +259,33 @@ namespace Vitals::Menu
 			Slider("Position Y##msg", s.fMsgPosY, 0.0f, 1.0f, "%.3f");
 			ImGuiMCP::TextWrapped("With the preview on, the message panel shows sample lines and can be dragged with the mouse.");
 		}
+
+		void __stdcall Experience()
+		{
+			static constexpr const char* kModes[]{ "Auto", "Always", "Never" };
+			auto& s = Settings::Get();
+			ImGuiMCP::TextWrapped("Your progress to the next level as a long bar that fills as XP comes in: \"+50 XP\" rises from it and the new part glows while it fills. It reads the game's own XP, so it works with Experience (XP from quests, exploring and kills) as well as with vanilla skill XP.");
+			ImGuiMCP::TextDisabled("%s", Xp::Describe().c_str());
+			ImGuiMCP::Spacing();
+			ImGuiMCP::SetNextItemWidth(110.0f);
+			if (ImGuiMCP::Combo("Show##xp", std::addressof(s.iXpBar), kModes, 3)) {
+				Settings::Save();
+			}
+			Help("Auto: for a few seconds after your XP changes, and while a level-up is waiting. The Hide options of the Panel page apply too.");
+			Slider("Keep it for", s.fXpLinger, 1.0f, 30.0f, "%.0f s", "Auto: how long the bar stays after the last change.");
+			Toggle("Level and numbers", s.bXpText, "\"Level 12\" and \"180 / 375 XP\" above the bar.");
+			Slider("Scale##xp", s.fXpScale, 0.5f, 2.5f, "%.2fx");
+			Slider("Length", s.fXpWidth, 150.0f, 1600.0f, "%.0f px");
+			Slider("Position X##xp", s.fXpPosX, 0.0f, 1.0f, "%.3f", "The centre of the bar.");
+			Slider("Position Y##xp", s.fXpPosY, 0.0f, 1.0f, "%.3f");
+			ImGuiMCP::TextWrapped("With the preview on (Panel page), the bar is shown and can be dragged with the mouse.");
+
+			ImGuiMCP::SeparatorText("Defeat penalty (Acheron)");
+			ImGuiMCP::TextWrapped("When Acheron defeats you instead of letting you die, you lose part of the XP of your current level. You never drop below the start of the level and never lose a level-up you have already earned.");
+			ImGuiMCP::TextDisabled("%s", Xp::DescribePenalty().c_str());
+			Slider("XP lost per defeat", s.fDeathPenalty, 0.0f, 50.0f, "%.0f%% of the level", "A share of the XP the current level needs (level 10: 325 XP, so 10% = 33 XP). 0: off.");
+			Slider("At most once per", s.fPenaltyHours, 0.0f, 168.0f, "%.0f game hours", "Defeats inside this window cost nothing, so a bad fight does not drain the level. 24 = once per game day.");
+		}
 	}
 
 	void Register()
@@ -271,5 +299,6 @@ namespace Vitals::Menu
 		SKSEMenuFramework::AddSectionItem("Meters", Meters);
 		SKSEMenuFramework::AddSectionItem("Diseases", DiseasesPage);
 		SKSEMenuFramework::AddSectionItem("SL Survival messages", Messages);
+		SKSEMenuFramework::AddSectionItem("Experience", Experience);
 	}
 }

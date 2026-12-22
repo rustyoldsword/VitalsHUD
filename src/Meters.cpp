@@ -4,6 +4,7 @@
 #include "Diseases.h"
 #include "Sls.h"
 #include "Trend.h"
+#include "Xp.h"
 
 #include <Windows.h>
 
@@ -477,6 +478,7 @@ namespace Vitals
 			SampleCraving(w[static_cast<std::size_t>(MeterId::kCraving)], hours);
 			Sls::Sample();
 			Diseases::Sample();
+			Xp::Sample();
 
 			Context context;
 			context.ready = true;

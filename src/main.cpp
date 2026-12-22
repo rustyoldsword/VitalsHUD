@@ -6,6 +6,7 @@
 #include "Meters.h"
 #include "Sls.h"
 #include "Settings.h"
+#include "Xp.h"
 
 namespace
 {
@@ -34,6 +35,7 @@ namespace
 			Menu::Register();
 			Hud::Register();
 			Feed::Register();
+			Xp::Register();
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			// every source plugin (WetFunction NG, OSL Aroused) has loaded its DLL by now
@@ -41,6 +43,7 @@ namespace
 			Sls::Init();
 			Diseases::LoadDefinitions();
 			Feed::Init();
+			Xp::Init();
 			Meters::Start();
 			Input::Register();
 			break;
@@ -52,6 +55,7 @@ namespace
 		case SKSE::MessagingInterface::kNewGame:
 			Meters::OnGameLoaded();
 			Diseases::OnGameLoaded();
+			Xp::OnGameLoaded();
 			Meters::SetReady(true);
 			break;
 		default:
@@ -68,6 +72,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 	logger::info("{} {} is loading", plugin->GetName(), plugin->GetVersion().string());
 
 	SKSE::Init(a_skse);
+	Vitals::Xp::RegisterCosave();
 
 	if (!SKSE::GetMessagingInterface()->RegisterListener(OnMessage)) {
 		SKSE::stl::report_and_fail("Unable to register the SKSE message listener.");

@@ -3,6 +3,8 @@
 namespace Vitals
 {
 	// X(section, key, default). Keys match Data/SKSE/Plugins/VitalsHUD.ini.
+	// [Experience] fXpPosX/Y: centre-top of the XP bar; fDeathPenalty: % of the level's XP lost when Acheron defeats the
+	// player (0 = off), at most once per fPenaltyHours game hours
 #define VITALS_FLOAT_SETTINGS(X)              \
 	X(Panel, fPosX, 0.989453f)                \
 	X(Panel, fPosY, 0.05625f)                 \
@@ -21,7 +23,14 @@ namespace Vitals
 	X(Messages, fMsgWidth, 359.0f)            \
 	X(Messages, fMsgScale, 1.3f)              \
 	X(Messages, fMsgBackground, 0.0f)         \
-	X(Messages, fMsgSeconds, 10.0f)
+	X(Messages, fMsgSeconds, 10.0f)            \
+	X(Experience, fXpPosX, 0.5f)              \
+	X(Experience, fXpPosY, 0.968f)            \
+	X(Experience, fXpWidth, 520.0f)           \
+	X(Experience, fXpScale, 1.0f)             \
+	X(Experience, fXpLinger, 6.0f)            \
+	X(Experience, fDeathPenalty, 0.0f)        \
+	X(Experience, fPenaltyHours, 24.0f)
 
 #define VITALS_BOOL_SETTINGS(X)               \
 	X(Panel, bEnabled, true)                  \
@@ -36,9 +45,10 @@ namespace Vitals
 	X(Messages, bMessages, true)              \
 	X(Diseases, bDiseaseColors, true)         \
 	X(Diseases, bDiseaseUnknown, true)        \
-	X(Diseases, bDiseasePulse, true)
+	X(Diseases, bDiseasePulse, true)          \
+	X(Experience, bXpText, true)
 
-	// 0 auto (only while it matters), 1 always, 2 never. iExpandKey: DirectInput scan code (60 = F2), 0 = none
+	// 0 auto (only while it matters), 1 always, 2 never (also iXpBar: auto = for fXpLinger s after XP changes). iExpandKey: DirectInput scan code (60 = F2), 0 = none
 #define VITALS_INT_SETTINGS(X)                \
 	X(Meters, iWetness, 0)                    \
 	X(Meters, iArousal, 0)                    \
@@ -52,6 +62,7 @@ namespace Vitals
 	X(Meters, iDiseases, 0)                   \
 	X(Panel, iExpandKey, 60)                  \
 	X(Messages, iMsgLines, 5)                 \
+	X(Experience, iXpBar, 0)                  \
 	X(General, iLogLevel, 0)
 
 	// [Diseases] sDiseaseHide: comma-separated disease ids switched off in the menu
